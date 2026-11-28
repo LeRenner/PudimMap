@@ -36,6 +36,12 @@ make send MESSAGE="Update the flight log"
 
 The Go runtime serves embedded site assets and byte ranges from two read-only PMTiles archives.
 
+## Update pins and saved places
+
+Drop a Google Maps Takeout ZIP in [`pins-inbox/`](pins-inbox/). Include all parts of a split Takeout export. `make send` imports the most recently modified export and publishes its place names, list names, coordinates, and Maps links in the Pins tab. Use `make prepare-pins` to preview the import in `pins-inbox/pins.json`. A checkout without a ZIP uses the checked-in `site/pins.json`.
+
+The importer reads labeled-place and saved-place GeoJSON plus Saved list CSVs. Entries with coordinates open on Pudim Map. Entries exported as Google Maps links remain searchable and open in Google Maps. The raw archive stays local.
+
 ## Refresh map tiles
 
 The [Protomaps vector basemap](https://docs.protomaps.com/basemaps/downloads) is derived from OpenStreetMap and Natural Earth. MapLibre uses a global overview through zoom 10 and switches to the detail archive through zoom 15 when the zoomed-in viewport is inside an airport coverage area. The site serves tiles, styles, fonts, and sprites from its own origin.

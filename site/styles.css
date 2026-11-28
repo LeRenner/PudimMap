@@ -44,9 +44,10 @@ h1 span { color: #b6652f; }
 .map-card { background: #133039; color: #f3f6ed; display: flex; flex-direction: column; }
 .map-header, .route-header { padding: 15px 17px; }
 .map-header { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #315057; }
+.map-header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .map-header h2:focus-visible { outline-color: var(--gold); }
 h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
-.legend { display: flex; align-items: center; gap: .5rem; font-size: .73rem; color: #ccdbd8; }
+.legend { display: flex; flex-shrink: 0; align-items: center; gap: .5rem; font-size: .73rem; color: #ccdbd8; }
 .line-swatch { width: 17px; background: #e2a55e; height: 2px; }
 .dot-swatch { margin-left: .35rem; width: 7px; height: 7px; border-radius: 50%; background: #fff0bf; }
 .map-shell { position: relative; isolation: isolate; height: var(--map-height); overflow: hidden; }
@@ -94,6 +95,11 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
 .flight-date, .flight-cities, .flight-meta { color: var(--muted); font-size: .8rem; }
 .flight-comment { padding-left: .6rem; border-left: 2px solid #b6652f; white-space: pre-line; overflow-wrap: anywhere; font-size: .86rem; }
 .flight-map-label { color: #304b4a; font-size: .76rem; font-weight: 700; }
+.pins-header { border-bottom: 1px solid var(--line); }
+.pins-header .flight-list-header { border-bottom: 0; padding-bottom: 7px; }
+.pin-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 520px; padding: 0 17px 14px; }
+.pin-list .flight-button { text-decoration: none; }
+.more-pins { margin: 14px 17px; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: #efece0; color: var(--ink); font-size: .82rem; }
 footer { padding: 13px 0 24px; color: var(--muted); font-size: .76rem; }
 @media (max-width: 790px) {
   .wrap { width: min(100% - 32px, 650px); }

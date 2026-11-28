@@ -66,7 +66,7 @@ func main() {
 	files := http.FileServerFS(site)
 	mux := http.NewServeMux()
 	mux.Handle("GET /{$}", files)
-	for _, path := range []string{"/map.js", "/styles.css", "/plane.svg", "/flights.json", "/map-style.json", "/map-coverage.json"} {
+	for _, path := range []string{"/map.js", "/styles.css", "/plane.svg", "/flights.json", "/pins.json", "/map-style.json", "/map-coverage.json"} {
 		mux.Handle("GET "+path, files)
 	}
 	for _, prefix := range []string{"/vendor/", "/map-assets/", "/licenses/"} {

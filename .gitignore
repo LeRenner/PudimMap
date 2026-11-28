@@ -4,3 +4,6 @@
 *.pkpass
 *.ods
 __pycache__/
+
+/pins-inbox/*
+!/pins-inbox/README.md

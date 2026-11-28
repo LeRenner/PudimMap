@@ -3,6 +3,7 @@ IMAGE ?= $(REGISTRY)/lerenner/pudim-map
 TAG ?= $$(git rev-parse --short HEAD)
 PLATFORM ?= linux/amd64
 FLIGHT_SOURCE ?= backend/flights.csv
+PINS_INBOX ?= pins-inbox
 GITOPS ?= ../NeuPudimnetes
 KUBECTL ?= kubectl
 KUBE_CONTEXT ?= default
@@ -12,7 +13,7 @@ MANIFEST := apps/pudim-map/manifests/pudim-map.deployment.yml
 
 export COMMIT_MESSAGE := $(value MESSAGE)
 
-.PHONY: data import-flights build push check-send send
+.PHONY: data import-flights prepare-pins publish-pins build push check-send send
 
 data:
 	python3 scripts/export-site-data.py
@@ -27,6 +28,12 @@ import-flights:
 	else \
 		printf 'Flight source not found: %s\n' "$(FLIGHT_SOURCE)" >&2; exit 1; \
 	fi
+
+prepare-pins:
+	python3 scripts/import-pins.py "$(PINS_INBOX)"
+
+publish-pins: prepare-pins
+	cp "$(PINS_INBOX)/pins.json" site/pins.json
 
 build: data
 	docker build --platform "$(PLATFORM)" --tag "$(IMAGE):$(TAG)" .
@@ -44,6 +51,8 @@ check-send:
 	esac
 
 send: check-send import-flights
+	@set -- "$(PINS_INBOX)"/*.zip; \
+	if [ -f "$$1" ]; then $(MAKE) publish-pins; fi
 	$(MAKE) data
 	@set -eu; \
 	test "$$(git branch --show-current)" = main || { echo 'Run make send from the PudimMap main branch.' >&2; exit 1; }; \

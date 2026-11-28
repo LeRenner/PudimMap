@@ -34,8 +34,9 @@
       <div class="view-tabs" role="tablist" aria-label="Flight explorer">
         <button id="map-tab" type="button" role="tab" aria-controls="map-panel" aria-selected="true">Map</button>
         <button id="flights-tab" type="button" role="tab" aria-controls="flights-panel" aria-selected="false" tabindex="-1">Flights</button>
+        <button id="pins-tab" type="button" role="tab" aria-controls="pins-panel" aria-selected="false" tabindex="-1">Pins</button>
       </div>
-      <div class="filters">
+      <div class="filters" id="flight-filters">
         <label for="search">Search <input id="search" type="search" placeholder="Airport, airline, or aircraft" autocomplete="off"></label>
         <label for="year">Year <select id="year"><option value="">All years</option></select></label>
         <button type="button" id="clear" hidden>Clear filters</button>
@@ -73,6 +74,21 @@
       </div>
       <ul class="flight-list" id="flight-list"></ul>
       <p class="empty" id="empty-flights" hidden>Try a different airport, airline, or year.</p>
+    </section>
+    <section class="flights-panel" id="pins-panel" role="tabpanel" aria-labelledby="pins-tab" hidden>
+      <div class="pins-header">
+        <div class="flight-list-header">
+          <h2>Pins and saved places</h2>
+          <p class="results" id="pin-results" aria-live="polite"></p>
+        </div>
+        <div class="filters pin-filters">
+          <label for="pin-search">Search <input id="pin-search" type="search" placeholder="Place or list" autocomplete="off"></label>
+          <label for="pin-list-filter">List <select id="pin-list-filter"><option value="">All lists</option></select></label>
+        </div>
+      </div>
+      <ul class="flight-list pin-list" id="pin-list"></ul>
+      <p class="empty" id="empty-pins" hidden></p>
+      <button class="more-pins" type="button" id="more-pins" hidden>Show more places</button>
     </section>
     <footer>Distances are great-circle estimates. Airports in the log include connections.</footer>
   </main>
