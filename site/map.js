@@ -107,8 +107,12 @@ function fitMap() {
   drawView();
 }
 
-function changeZoom(factor) {
-  view.span = Math.min(190, Math.max(3, view.span * factor));
+function changeZoom(factor, anchorX = 0, anchorY = 0) {
+  const span = Math.min(190, Math.max(3, view.span * factor));
+  const shift = mapScale * (1 - span / view.span);
+  view.x += anchorX * shift;
+  view.y += anchorY * shift;
+  view.span = span;
   drawView();
 }
 
@@ -240,6 +244,20 @@ function wireControls() {
   byId("zoom-in").addEventListener("click", () => changeZoom(.72));
   byId("zoom-out").addEventListener("click", () => changeZoom(1 / .72));
   byId("fit").addEventListener("click", fitMap);
+  svg.addEventListener("wheel", (event) => {
+    const {deltaMode, deltaY} = event;
+    if (event.ctrlKey || event.metaKey || !deltaY) return;
+    event.preventDefault();
+    const {left, top, width, height} = svg.getBoundingClientRect();
+    let delta = deltaY;
+    if (deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
+    if (deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= height;
+    changeZoom(
+      Math.exp(Math.max(-120, Math.min(120, delta)) * .002),
+      event.clientX - left - width / 2,
+      event.clientY - top - height / 2
+    );
+  }, {passive: false});
   svg.addEventListener("pointerdown", (event) => {
     if (event.button === 0 && event.isPrimary) {
       pointer = { id: event.pointerId, sx: event.clientX, sy: event.clientY, x: view.x, y: view.y, moved: false };
