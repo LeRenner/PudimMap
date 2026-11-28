@@ -14,7 +14,7 @@ git diff -- data/flights.csv
 make data
 ```
 
-The import publishes trip dates, routes, airlines, aircraft models, and flight comments. Review these fields before publishing new flights. The original spreadsheet, boarding passes, and prototype directories are local inputs excluded from Git and the image. Each CSV row represents a flight leg. Repeated routes count toward the total distance.
+The import publishes trip dates, routes, airlines, aircraft models, callsigns, and flight comments. Review these fields before publishing new flights. The original spreadsheet, boarding passes, and prototype directories are local inputs excluded from Git and the image. Each CSV row represents a flight leg. Repeated routes count toward the total distance.
 
 ## Preview and release
 

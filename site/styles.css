@@ -80,6 +80,7 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
 .airport-views button { border: 1px solid #bcbeb3; border-radius: 5px; background: #fffefa; color: var(--ink); padding: .2rem .45rem; }
 .airport-views button:hover { background: #e9eee6; }
 .route-detail li + li { margin-top: .25rem; }
+.route-detail .flight-comment { margin-top: .2rem; font-size: inherit; }
 .empty { padding: 0 17px; color: var(--muted); font-size: .85rem; }
 .flights-panel { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); overflow: hidden; }
 .flight-list-header { padding: 15px 17px; }

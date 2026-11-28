@@ -38,6 +38,7 @@ for row in read_table("flights.csv"):
         "destination": destination,
         "airline": row["airline"],
         "aircraft": row["aircraft"],
+        "callsign": row.get("callsign") or "",
         "comment": row["comment"],
     })
 

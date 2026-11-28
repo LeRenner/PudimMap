@@ -24,10 +24,11 @@ with args.input.open(encoding="utf-8-sig", newline="") as source:
             parser.exit(1, f"Line {line}: expected a date in YYYY-MM-DD format\n")
         flights.append((
             flight_date, origin, destination, row["Airline"].strip(),
-            row["Aircraft Model"].strip(), (row.get("Notes") or "").strip(),
+            row["Aircraft Model"].strip(), (row.get("Callsign") or "").strip(),
+            (row.get("Notes") or "").strip(),
         ))
 
 with args.output.open("w", encoding="utf-8", newline="") as target:
     writer = csv.writer(target, lineterminator="\n")
-    writer.writerow(("date", "origin", "destination", "airline", "aircraft", "comment"))
+    writer.writerow(("date", "origin", "destination", "airline", "aircraft", "callsign", "comment"))
     writer.writerows(flights)

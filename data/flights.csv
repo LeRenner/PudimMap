@@ -1,49 +1,49 @@
-date,origin,destination,airline,aircraft,comment
-2015-06-05,GRU,CWB,GOL,B737-800,
-2015-06-07,CWB,GRU,GOL,B737-800,
-2015-10-14,GRU,CNF,GOL,B737-800,
-2015-10-17,CNF,GRU,GOL,B737-800,
-2016-07-16,GRU,SCL,GOL,B737-800,
-2016-07-30,SCL,GRU,GOL,B737-800,With double winglet! PR-???
-2016-12-15,GRU,DFW,American Airlines,B787,Dreamliner!
-2016-12-15,DFW,MCO,American Airlines,A321,Sharklets!
-2016-12-22,MCO,DFW,American Airlines,A321,"Airbus ""fence"" winglets!"
-2016-12-23,DFW,GRU,American Airlines,B787,Dreamliner!
-2018-06-30,GRU,BSB,GOL,B737,
-2018-06-30,BSB,SLZ,GOL,B737,
-2018-07-08,BRB,BRB,Privado,E720,Flight seeing the pretty views of Lençóis Maranhenses
-2018-07-14,JJD,REC,Azul Airlines,E195-E1,E195 named after Ozires Silva.
-2018-07-14,REC,CNF,Azul Airlines,E195-E1,
-2018-07-14,CNF,CGH,Azul Airlines,B737-800,PR-???
-2021-07-06,GRU,IOS,Latam Airlines,A319-132,
-2021-07-13,IOS,GRU,Latam Airlines,A319-132,
-2022-05-14,GRU,SSA,Latam Airlines,A320,
-2022-05-16,SSA,GRU,Latam Airlines,A321,
-2022-07-19,CGH,NAT,Latam Airlines,A320,
-2022-07-26,NAT,CGH,Latam Airlines,A320neo,
-2023-04-20,CGH,GYN,Latam Airlines,A320-200,PR-???
-2023-04-24,GYN,CGH,Latam Airlines,A320-200,
-2023-12-12,GRU,CGB,Latam Airlines,A320neo,
-2023-12-21,OPS,GRU,GOL,B737-800,
-2023-12-29,CGH,GYN,Latam Airlines,A320-200,
-2024-01-03,GYN,CGH,Latam Airlines,A319-100,
-2024-04-19,CGH,BSB,Latam Airlines,A320-200,
-2024-04-22,BSB,CGH,Latam Airlines,A320neo,
-2024-11-09,GRU,CGB,Latam Airlines,A320neo,
-2024-11-16,CGB,CGH,Latam Airlines,A320-200,
-2025-02-07,CGH,BSB,GOL,B737-800,
-2025-02-09,BSB,CGH,GOL,B737 MAX 8,The plane was painted cyan because of an advertisement campaign for the environment
-2025-06-13,GRU,CGR,Latam Airlines,A321-200,
-2025-06-15,CGR,GRU,Latam Airlines,A320-200,
-2025-09-17,GRU,GIG,GOL,B737 MAX 8,Ridiculously fast flight. Pretty views of Paquetá and Guanabara.
-2025-09-23,GIG,GRU,GOL,B737-800,
-2026-02-16,GRU,LIS,Latam Airlines,B777-300ER,First time in 10 years flying in a widebody
-2026-02-17,LIS,CPH,Norwegian Airlines,B737-800,REALLY good airline food. Never seen that many blonde people in a flight before. My fursuit was inspected by security XD
-2026-02-23,CPH,AMS,Norwegian Airlines,B737 MAX 8,
-2026-02-25,AMS,LIS,Transavia,A321neo,First time I flew in the first row. Pretty views from Europe.
-2026-02-27,LIS,GRU,Latam Airlines,B777-300ER,This 777 was involved in a serious tailstrike in Milan! There’s a video about it: youtu.be/Sjrz3zdHqRE
-2026-03-27,GRU,FOR,GOL,B737 MAX 8,"Talked to flight attendants, got many snacks! PS-GPQ was for another airline and was borrowed to GOL while they wait for their delivery."
-2026-04-04,FOR,CGH,GOL,B737-800,Got pictures in the cockpit! The pilots were super nerdy and told me they use RNAV when approaching Congonhas.
-2026-08-07,GRU,NAT,Latam Airlines,A320-200,
-2026-08-16,NAT,GRU,Latam Airlines,A320-200,
-2026-11-10,GRU,OPS,Latam Airlines,A319-112,"Tivemos problemas para iniciar um dos motores, consegui ouvir o alerta de autopiloto desconectado na descida."
+date,origin,destination,airline,aircraft,callsign,comment
+2015-06-05,GRU,CWB,GOL,B737-800,,
+2015-06-07,CWB,GRU,GOL,B737-800,,
+2015-10-14,GRU,CNF,GOL,B737-800,,
+2015-10-17,CNF,GRU,GOL,B737-800,,
+2016-07-16,GRU,SCL,GOL,B737-800,PR-VBL,
+2016-07-30,SCL,GRU,GOL,B737-800,,With double winglet! PR-???
+2016-12-15,GRU,DFW,American Airlines,B787,,Dreamliner!
+2016-12-15,DFW,MCO,American Airlines,A321,,Sharklets!
+2016-12-22,MCO,DFW,American Airlines,A321,,"Airbus ""fence"" winglets!"
+2016-12-23,DFW,GRU,American Airlines,B787,,Dreamliner!
+2018-06-30,GRU,BSB,GOL,B737,,
+2018-06-30,BSB,SLZ,GOL,B737,,
+2018-07-08,BRB,BRB,Privado,E720,PT-ETV,Flight seeing the pretty views of Lençóis Maranhenses
+2018-07-14,JJD,REC,Azul Airlines,E195-E1,PR-AUK,E195 named after Ozires Silva.
+2018-07-14,REC,CNF,Azul Airlines,E195-E1,PR-AXS,
+2018-07-14,CNF,CGH,Azul Airlines,B737-800,,PR-???
+2021-07-06,GRU,IOS,Latam Airlines,A319-132,PT-TMO,
+2021-07-13,IOS,GRU,Latam Airlines,A319-132,PT-TMA,
+2022-05-14,GRU,SSA,Latam Airlines,A320,,
+2022-05-16,SSA,GRU,Latam Airlines,A321,,
+2022-07-19,CGH,NAT,Latam Airlines,A320,,
+2022-07-26,NAT,CGH,Latam Airlines,A320neo,,
+2023-04-20,CGH,GYN,Latam Airlines,A320-200,,PR-???
+2023-04-24,GYN,CGH,Latam Airlines,A320-200,PR-MYY,
+2023-12-12,GRU,CGB,Latam Airlines,A320neo,PR-XBH,
+2023-12-21,OPS,GRU,GOL,B737-800,PR-GUT,
+2023-12-29,CGH,GYN,Latam Airlines,A320-200,PR-TYV,
+2024-01-03,GYN,CGH,Latam Airlines,A319-100,PR-MYM,
+2024-04-19,CGH,BSB,Latam Airlines,A320-200,PR-TYJ,
+2024-04-22,BSB,CGH,Latam Airlines,A320neo,PR-XBQ,
+2024-11-09,GRU,CGB,Latam Airlines,A320neo,PR-LBK,
+2024-11-16,CGB,CGH,Latam Airlines,A320-200,PR-MYZ,
+2025-02-07,CGH,BSB,GOL,B737-800,PR-GUL,
+2025-02-09,BSB,CGH,GOL,B737 MAX 8,PR-XMR,The plane was painted cyan because of an advertisement campaign for the environment
+2025-06-13,GRU,CGR,Latam Airlines,A321-200,PT-MXB,
+2025-06-15,CGR,GRU,Latam Airlines,A320-200,PR-TYM,
+2025-09-17,GRU,GIG,GOL,B737 MAX 8,PR-XME,Ridiculously fast flight. Pretty views of Paquetá and Guanabara.
+2025-09-23,GIG,GRU,GOL,B737-800,PR-GIH,
+2026-02-16,GRU,LIS,Latam Airlines,B777-300ER,PT-MUI,First time in 10 years flying in a widebody
+2026-02-17,LIS,CPH,Norwegian Airlines,B737-800,SE-RRO,REALLY good airline food. Never seen that many blonde people in a flight before. My fursuit was inspected by security XD
+2026-02-23,CPH,AMS,Norwegian Airlines,B737 MAX 8,SE-RTR,
+2026-02-25,AMS,LIS,Transavia,A321neo,PH-YHU,First time I flew in the first row. Pretty views from Europe.
+2026-02-27,LIS,GRU,Latam Airlines,B777-300ER,PT-MUG,This 777 was involved in a serious tailstrike in Milan! There’s a video about it: youtu.be/Sjrz3zdHqRE
+2026-03-27,GRU,FOR,GOL,B737 MAX 8,PS-GPQ,"Talked to flight attendants, got many snacks! PS-GPQ was for another airline and was borrowed to GOL while they wait for their delivery."
+2026-04-04,FOR,CGH,GOL,B737-800,PR-GUM,Got pictures in the cockpit! The pilots were super nerdy and told me they use RNAV when approaching Congonhas.
+2026-08-07,GRU,NAT,Latam Airlines,A320-200,PR-MYI,
+2026-08-16,NAT,GRU,Latam Airlines,A320-200,PR-TQB,
+2026-11-10,GRU,OPS,Latam Airlines,A319-112,PT-TPA,"Tivemos problemas para iniciar um dos motores, consegui ouvir o alerta de autopiloto desconectado na descida."

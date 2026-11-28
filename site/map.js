@@ -171,6 +171,10 @@ function flightDate(date) {
   return dateLabel.format(new Date(date));
 }
 
+function flightMetadata({airline, aircraft, callsign}) {
+  return [airline, aircraft || "Aircraft unrecorded", callsign && "Callsign " + callsign].filter(Boolean);
+}
+
 function openFlight(flight, key) {
   showView("map");
   setRouteSelection(key, `${flight.origin} → ${flight.destination} · ${flightDate(flight.date)}`);
@@ -187,7 +191,7 @@ function renderFlights(routes) {
   ).sort((a, b) => b.flight.date.localeCompare(a.flight.date));
   flightList.replaceChildren();
   for (const {key, flight, distance} of entries) {
-    const {origin, destination, date, airline, aircraft, comment} = flight;
+    const {origin, destination, date, comment} = flight;
     const item = element("li");
     const button = element("button", undefined, "flight-button");
     button.type = "button";
@@ -195,11 +199,12 @@ function renderFlights(routes) {
     const time = element("time", flightDate(date), "flight-date");
     time.dateTime = date;
     topline.append(element("span", origin + " → " + destination, "flight-route"), time);
-    const meta = [airline, aircraft || "Aircraft unrecorded", number.format(Math.round(distance)) + " km est."];
+    const meta = flightMetadata(flight);
+    meta.push(number.format(Math.round(distance)) + " km est.");
     button.append(
       topline,
       element("span", airports[origin].city + " → " + airports[destination].city, "flight-cities"),
-      element("span", meta.filter(Boolean).join(" · "), "flight-meta"),
+      element("span", meta.join(" · "), "flight-meta"),
     );
     if (comment) button.append(element("span", comment, "flight-comment"));
     button.append(element("span", "Show on map →", "flight-map-label"));
@@ -232,8 +237,11 @@ function renderRoute(key, route, index) {
   details.append(element("p", number.format(Math.round(distance)) + " km per leg"));
   const list = element("ul");
   for (const entry of entries.toSorted((left, right) => right.date.localeCompare(left.date))) {
-    const info = [flightDate(entry.date), entry.origin + " → " + entry.destination, entry.airline, entry.aircraft].filter(Boolean);
-    list.append(element("li", info.join(" · ")));
+    const {date, origin, destination, comment} = entry;
+    const info = [flightDate(date), origin + " → " + destination, ...flightMetadata(entry)];
+    const flight = element("li", info.join(" · "));
+    if (comment) flight.append(element("p", comment, "flight-comment"));
+    list.append(flight);
   }
   const airportViews = element("div", undefined, "airport-views");
   for (const code of new Set(codes)) {
