@@ -1,0 +1,6 @@
+/backend/
+/flightData/
+/frontend/
+*.pkpass
+*.ods
+__pycache__/
