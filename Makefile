@@ -6,6 +6,7 @@ PLATFORM ?= linux/amd64
 
 data:
 	python3 scripts/export-site-data.py
+	python3 scripts/map-coverage.py > site/map-coverage.json
 
 build: data
 	docker build --platform "$(PLATFORM)" --tag "$(IMAGE):$(TAG)" .

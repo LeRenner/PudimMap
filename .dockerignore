@@ -2,3 +2,7 @@
 !main.go
 !site/
 !site/**
+!package.json
+!package-lock.json
+!scripts/
+!scripts/build-map.mjs

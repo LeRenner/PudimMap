@@ -1,22 +1,26 @@
-"use strict";
+import {addProtocol, Map as MapView, setWorkerUrl} from "/vendor/maplibre-gl.mjs";
+
+setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+const tiles = new window.pmtiles.Protocol();
+addProtocol("pmtiles", tiles.tile);
 
 const byId = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat("en");
 const degrees = Math.PI / 180;
-const svg = byId("map");
 const search = byId("search");
 const year = byId("year");
 const routeList = byId("route-list");
-const svgNS = "http://www.w3.org/2000/svg";
-const view = { x: -40, y: 0, span: 130 };
 const rows = new Map();
 let airports;
 let flights;
 let visibleAirports = new Set();
 let selected = null;
-let mapScale = 1;
-let airportDots = [];
-let pointer;
+let map;
+let baseStyle;
+let detailBounds;
+let archive = "world";
+let routeFeatures = collection([]);
+let airportFeatures = collection([]);
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -25,10 +29,12 @@ function element(tag, text, className) {
   return node;
 }
 
-function graphic(tag, properties) {
-  const node = document.createElementNS(svgNS, tag);
-  for (const [name, value] of Object.entries(properties)) node.setAttribute(name, value);
-  return node;
+function collection(features) {
+  return {type: "FeatureCollection", features};
+}
+
+function feature(type, coordinates, properties) {
+  return {type: "Feature", geometry: {type, coordinates}, properties};
 }
 
 function vector({lat, lon}) {
@@ -52,44 +58,63 @@ function routeGeometry({codes}) {
     let lon = Math.atan2(y, x) / degrees;
     lon += 360 * Math.round((previous - lon) / 360);
     previous = lon;
-    route.push([lon, -Math.atan2(z, Math.hypot(x, y)) / degrees]);
+    route.push([lon, Math.atan2(z, Math.hypot(x, y)) / degrees]);
   }
   return { distance: angle * 6371, points: route };
 }
 
-function mapAspect() {
-  return svg.clientWidth / Math.max(svg.clientHeight, 1) || 1;
+const overlayLayers = [
+  {id: "flight-routes", type: "line", source: "routes",
+    paint: {
+      "line-color": ["case", ["get", "selected"], "#fff2b8", "#efb972"],
+      "line-width": ["case", ["get", "selected"], 3, 1.7],
+      "line-opacity": ["case", ["get", "dim"], .25, .85],
+    }},
+  {id: "flight-airports", type: "circle", source: "airports",
+    paint: {"circle-radius": 4, "circle-color": "#fff1c7", "circle-stroke-color": "#523922", "circle-stroke-width": 1}},
+  {id: "airport-codes", type: "symbol", source: "airports",
+    layout: {"text-field": ["get", "code"], "text-font": ["Noto Sans Medium"], "text-size": 11,
+      "text-anchor": "left", "text-offset": [.6, 0]},
+    paint: {"text-color": "#fff5d7", "text-halo-color": "#17363d", "text-halo-width": 1.5}},
+];
+
+function mapStyle() {
+  return {
+    ...baseStyle,
+    glyphs: location.origin + baseStyle.glyphs,
+    sprite: location.origin + baseStyle.sprite,
+    sources: {
+      basemap: {
+        type: "vector",
+        url: `pmtiles://${location.origin}/tiles/${archive}.pmtiles`,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com/">Protomaps</a>',
+      },
+      routes: {type: "geojson", data: routeFeatures},
+      airports: {type: "geojson", data: airportFeatures},
+    },
+    layers: [...baseStyle.layers, ...overlayLayers],
+  };
 }
 
-function drawView() {
-  const aspect = mapAspect();
-  const width = view.span * Math.max(1, aspect);
-  const height = view.span * Math.max(1, 1 / aspect);
-  const x = view.x - width / 2;
-  const y = view.y - height / 2;
-  svg.setAttribute("viewBox", [x, y, width, height].join(" "));
-  mapScale = width / Math.max(svg.clientWidth, 1);
-  const occupied = [];
-  for (const {dot, label, lon, lat} of airportDots) {
-    dot.setAttribute("r", 3.3 * mapScale);
-    label.setAttribute("x", lon + 5 * mapScale);
-    label.setAttribute("y", -lat + 3 * mapScale);
-    label.setAttribute("font-size", 10 * mapScale);
-    label.setAttribute("stroke-width", 2 * mapScale);
-    const px = (lon - x) / mapScale;
-    const py = (-lat - y) / mapScale;
-    const show = px > 48 && py > 12 && px < svg.clientWidth - 26 && py < svg.clientHeight - 16
-      && !occupied.some(([ox, oy]) => Math.abs(px - ox) < 31 && Math.abs(py - oy) < 15);
-    label.toggleAttribute("hidden", !show);
-    if (show) occupied.push([px, py]);
+function updateBasemap() {
+  const view = map.getBounds();
+  const withinDetail = map.getZoom() >= 11 && detailBounds.some(([west, south, east, north]) => {
+    const shift = 360 * Math.round((map.getCenter().lng - (west + east) / 2) / 360);
+    return view.getWest() >= west + shift && view.getEast() <= east + shift
+      && view.getSouth() >= south && view.getNorth() <= north;
+  });
+  const next = withinDetail ? "airports" : "world";
+  if (next !== archive) {
+    archive = next;
+    map.setStyle(mapStyle());
   }
 }
 
 function fitMap() {
+  if (!map) return;
   const points = [...visibleAirports].map((code) => airports[code]);
-  if (points.length === 0) {
-    Object.assign(view, { x: -40, y: -15, span: 115 });
-    drawView();
+  if (!points.length) {
+    map.jumpTo({center: [-40, 15], zoom: 2});
     return;
   }
   const lons = points.map(({lon}) => lon).sort((a, b) => a - b);
@@ -97,52 +122,43 @@ function fitMap() {
   const gaps = lons.map((value, i) => (lons[i + 1] ?? lons[0] + 360) - value);
   const gap = gaps.indexOf(Math.max(...gaps));
   const west = lons[(gap + 1) % lons.length];
-  const longitudeSpan = 360 - gaps[gap];
-  const north = Math.max(...lats);
-  const south = Math.min(...lats);
-  const aspect = mapAspect();
-  view.x = ((west + longitudeSpan / 2 + 540) % 360) - 180;
-  view.y = -(north + south) / 2;
-  view.span = Math.max(8, (longitudeSpan + 32) / Math.max(1, aspect), (north - south + 25) / Math.max(1, 1 / aspect));
-  drawView();
+  const east = west + 360 - gaps[gap];
+  map.fitBounds([[west, Math.min(...lats)], [east, Math.max(...lats)]], {
+    padding: 36, maxZoom: 8, duration: 0,
+  });
 }
 
-function changeZoom(factor, anchorX = 0, anchorY = 0) {
-  const span = Math.min(190, Math.max(3, view.span * factor));
-  const shift = mapScale * (1 - span / view.span);
-  view.x += anchorX * shift;
-  view.y += anchorY * shift;
-  view.span = span;
-  drawView();
+function updateFlightLayers() {
+  for (const point of routeFeatures.features) {
+    point.properties.selected = point.properties.key === selected;
+    point.properties.dim = selected !== null && !point.properties.selected;
+  }
+  map?.getSource("routes")?.setData(routeFeatures);
+  map?.getSource("airports")?.setData(airportFeatures);
+}
+
+function inspectAirport(code) {
+  const {lon, lat} = airports[code];
+  map?.flyTo({center: [lon, lat], zoom: 14, speed: 1.7});
 }
 
 function selectRoute(key, scroll = false) {
   selected = selected === key ? null : key;
-  for (const [routeKey, { group, button, details }] of rows) {
+  for (const [routeKey, { button, details }] of rows) {
     const active = routeKey === selected;
     button.setAttribute("aria-expanded", String(active));
     details.hidden = !active;
-    group.classList.toggle("selected", active);
-    group.classList.toggle("dim", selected !== null && !active);
     if (active && scroll) {
       routeList.scrollTop += button.getBoundingClientRect().top - routeList.getBoundingClientRect().top;
       if (window.matchMedia("(max-width: 790px)").matches) button.scrollIntoView({block: "nearest"});
     }
   }
+  updateFlightLayers();
 }
 
 function renderRoute(key, route, index) {
-  const {codes, entries, points, distance} = route;
+  const {codes, entries, distance} = route;
   const [a, b] = codes;
-  const group = graphic("g", { class: "map-route", "data-route": key });
-  const path = "M" + points.map(([x, y]) => x.toFixed(3) + "," + y.toFixed(3)).join(" ");
-  for (const offset of [-360, 0, 360]) {
-    for (const className of ["route-line", "route-hit"]) {
-      group.append(graphic("path", { d: path, transform: "translate(" + offset + ")", class: className }));
-    }
-  }
-  byId("routes").append(group);
-
   const item = element("div", undefined, "route-item");
   const button = element("button", undefined, "route-button");
   button.type = "button";
@@ -164,32 +180,18 @@ function renderRoute(key, route, index) {
     const info = [entry.year, entry.origin + " → " + entry.destination, entry.airline, entry.aircraft].filter(Boolean);
     list.append(element("li", info.join(" · ")));
   }
-  details.append(list);
+  const airportViews = element("div", undefined, "airport-views");
+  for (const code of new Set(codes)) {
+    const airportView = element("button", "Map near " + code);
+    airportView.type = "button";
+    airportView.addEventListener("click", () => inspectAirport(code));
+    airportViews.append(airportView);
+  }
+  details.append(list, airportViews);
   item.append(button, details);
   routeList.append(item);
-  rows.set(key, {group, button, details});
+  rows.set(key, {button, details});
   button.addEventListener("click", () => selectRoute(key));
-}
-
-function renderAirports(counts) {
-  airportDots = [];
-  const group = byId("airports");
-  group.replaceChildren();
-  const codes = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
-  for (const code of codes) {
-    const {lat, lon, name} = airports[code];
-    for (const offset of [-360, 0, 360]) {
-      const x = lon + offset;
-      const dot = graphic("circle", { cx: x, cy: -lat, class: "airport-dot", "data-airport": code });
-      const title = graphic("title", {});
-      title.textContent = code + " · " + name;
-      dot.append(title);
-      const label = graphic("text", { class: "airport-label" });
-      label.textContent = code;
-      group.append(dot, label);
-      airportDots.push({dot, label, lon: x, lat});
-    }
-  }
 }
 
 function filterFlights() {
@@ -214,11 +216,15 @@ function filterFlights() {
   visibleAirports = new Set(counts.keys());
   selected = null;
   rows.clear();
-  byId("routes").replaceChildren();
   routeList.replaceChildren();
   const sorted = [...routes].sort(([ka, a], [kb, b]) => b.entries.length - a.entries.length || ka.localeCompare(kb));
   sorted.forEach(([key, route], index) => renderRoute(key, route, index));
-  renderAirports(counts);
+  routeFeatures = collection(sorted.map(([key, {points}]) => feature("LineString", points, {key})));
+  airportFeatures = collection([...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a)).map((code) => {
+    const {lat, lon} = airports[code];
+    return feature("Point", [lon, lat], {code});
+  }));
+  updateFlightLayers();
   fitMap();
 
   const distance = sorted.reduce((sum, [, route]) => sum + route.distance * route.entries.length, 0);
@@ -241,59 +247,45 @@ function wireControls() {
     filterFlights();
     search.focus();
   });
-  byId("zoom-in").addEventListener("click", () => changeZoom(.72));
-  byId("zoom-out").addEventListener("click", () => changeZoom(1 / .72));
+  byId("zoom-in").addEventListener("click", () => map?.zoomIn());
+  byId("zoom-out").addEventListener("click", () => map?.zoomOut());
   byId("fit").addEventListener("click", fitMap);
-  svg.addEventListener("wheel", (event) => {
-    const {deltaMode, deltaY} = event;
-    if (event.ctrlKey || event.metaKey || !deltaY) return;
-    event.preventDefault();
-    const {left, top, width, height} = svg.getBoundingClientRect();
-    let delta = deltaY;
-    if (deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
-    if (deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= height;
-    changeZoom(
-      Math.exp(Math.max(-120, Math.min(120, delta)) * .002),
-      event.clientX - left - width / 2,
-      event.clientY - top - height / 2
-    );
-  }, {passive: false});
-  svg.addEventListener("pointerdown", (event) => {
-    if (event.button === 0 && event.isPrimary) {
-      pointer = { id: event.pointerId, sx: event.clientX, sy: event.clientY, x: view.x, y: view.y, moved: false };
-    }
+}
+
+function startMap() {
+  map = new MapView({
+    container: "map",
+    style: mapStyle(),
+    center: [-40, 15],
+    zoom: 2,
+    maxZoom: 18,
+    maxPitch: 0,
+    dragRotate: false,
+    pitchWithRotate: false,
+    attributionControl: {compact: false},
   });
-  svg.addEventListener("pointermove", (event) => {
-    if (pointer?.id !== event.pointerId) return;
-    const dx = event.clientX - pointer.sx;
-    const dy = event.clientY - pointer.sy;
-    if (!pointer.moved && Math.hypot(dx, dy) < 5) return;
-    if (!pointer.moved) {
-      pointer.moved = true;
-      svg.setPointerCapture(event.pointerId);
-      svg.classList.add("dragging");
-    }
-    view.x = Math.max(-225, Math.min(225, pointer.x - dx * mapScale));
-    view.y = Math.max(-80, Math.min(80, pointer.y - dy * mapScale));
-    drawView();
-  });
-  for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
-    svg.addEventListener(type, () => {
-      pointer = undefined;
-      svg.classList.remove("dragging");
+  map.touchZoomRotate.disableRotation();
+  map.on("moveend", updateBasemap);
+  map.on("style.load", updateFlightLayers);
+  map.on("click", (event) => {
+    if (!map.getLayer("flight-airports")) return;
+    const {x, y} = event.point;
+    const hits = map.queryRenderedFeatures([[x - 5, y - 5], [x + 5, y + 5]], {
+      layers: ["flight-airports", "flight-routes"],
     });
-  }
-  svg.addEventListener("click", (event) => {
-    const airport = event.target.closest("[data-airport]");
-    const route = event.target.closest("[data-route]");
+    const airport = hits.find((item) => item.layer.id === "flight-airports");
     if (airport) {
-      search.value = airport.dataset.airport;
+      search.value = airport.properties.code;
       filterFlights();
-    } else if (route) {
-      selectRoute(route.dataset.route, true);
+    } else if (hits.length) {
+      selectRoute(hits[0].properties.key, true);
     }
   });
-  new ResizeObserver(drawView).observe(svg);
+  map.on("error", ({error}) => {
+    console.error(error);
+    byId("map-status").textContent = "Some map details could not load.";
+  });
+  fitMap();
 }
 
 async function loadJSON(url) {
@@ -303,7 +295,11 @@ async function loadJSON(url) {
 }
 
 async function start() {
-  const [data, basemap] = await Promise.all([loadJSON("/flights.json"), loadJSON("/basemap.json")]);
+  const [data, style, regions] = await Promise.all([
+    loadJSON("/flights.json"), loadJSON("/map-style.json"), loadJSON("/map-coverage.json"),
+  ]);
+  baseStyle = style;
+  detailBounds = regions.coordinates.map(([ring]) => [...ring[0], ...ring[2]]);
   airports = data.airports;
   flights = data.flights;
   const countryNames = new Intl.DisplayNames("en", {type: "region"});
@@ -315,8 +311,6 @@ async function start() {
     }
     flight.search = fields.join(" ").toLocaleLowerCase();
   }
-  byId("land").setAttribute("d", basemap.land);
-  byId("borders").setAttribute("d", basemap.borders);
   const years = [...new Set(flights.map((flight) => flight.year))].sort((a, b) => b - a);
   for (const option of years) year.add(new Option(option, option));
   if (years.length) {
@@ -325,6 +319,12 @@ async function start() {
   }
   wireControls();
   filterFlights();
+  try {
+    startMap();
+  } catch (error) {
+    byId("map-status").textContent = "The interactive map requires WebGL.";
+    console.error(error);
+  }
 }
 
 start().catch((error) => {

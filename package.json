@@ -1,0 +1,9 @@
+{
+  "name": "pudim-map",
+  "private": true,
+  "dependencies": {
+    "@protomaps/basemaps": "5.7.2",
+    "maplibre-gl": "6.20.0",
+    "pmtiles": "4.5.0"
+  }
+}

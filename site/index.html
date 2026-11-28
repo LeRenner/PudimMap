@@ -7,8 +7,10 @@
   <meta name="description" content="Explore my flight log by year, airport, and route.">
   <title>Pudim Map — My flight log</title>
   <link rel="icon" href="/plane.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/map.js" defer></script>
+  <script src="/vendor/pmtiles.js"></script>
+  <script src="/map.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -35,27 +37,7 @@
           <div class="legend" aria-hidden="true"><span class="line-swatch"></span> Route <span class="dot-swatch"></span> Airport</div>
         </div>
         <div class="map-shell">
-          <svg id="map" viewBox="-20 -20 40 40" role="img" aria-label="Map of the selected flight routes">
-            <defs>
-              <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse">
-                <path d="M15 0H0V15" class="grid-line"></path>
-              </pattern>
-            </defs>
-            <rect x="-540" y="-90" width="1080" height="180" fill="url(#grid)"></rect>
-            <g id="world">
-              <path id="land" class="land"></path>
-              <path id="borders" class="borders"></path>
-              <g class="ocean-label" aria-hidden="true">
-                <text x="-42" y="-23">NORTH ATLANTIC</text>
-                <text x="-20" y="19">SOUTH ATLANTIC</text>
-                <text x="-111" y="3">PACIFIC OCEAN</text>
-              </g>
-            </g>
-            <use href="#world" x="-360"></use>
-            <use href="#world" x="360"></use>
-            <g id="routes"></g>
-            <g id="airports"></g>
-          </svg>
+          <div id="map" aria-label="Map of the selected flight routes"></div>
           <div class="map-actions" aria-label="Map controls">
             <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
             <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -63,7 +45,6 @@
           </div>
           <p class="map-status" id="map-status" role="status">Loading flights…</p>
           <noscript><p class="map-status">Enable JavaScript to explore the flight log.</p></noscript>
-          <a class="map-credit" href="https://www.naturalearthdata.com/">Natural Earth</a>
         </div>
       </div>
       <aside class="route-card">
