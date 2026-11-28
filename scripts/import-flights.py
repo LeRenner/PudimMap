@@ -19,12 +19,15 @@ with args.input.open(encoding="utf-8-sig", newline="") as source:
         if any(not re.fullmatch("[A-Z]{3}", code) for code in (origin, destination)):
             parser.exit(1, f"Line {line}: expected two IATA airport codes\n")
         try:
-            year = date.fromisoformat(row["Date"].strip()).year
+            flight_date = date.fromisoformat(row["Date"].strip()).isoformat()
         except ValueError:
             parser.exit(1, f"Line {line}: expected a date in YYYY-MM-DD format\n")
-        flights.append((year, origin, destination, row["Airline"].strip(), row["Aircraft Model"].strip()))
+        flights.append((
+            flight_date, origin, destination, row["Airline"].strip(),
+            row["Aircraft Model"].strip(), (row.get("Notes") or "").strip(),
+        ))
 
 with args.output.open("w", encoding="utf-8", newline="") as target:
     writer = csv.writer(target, lineterminator="\n")
-    writer.writerow(("year", "origin", "destination", "airline", "aircraft"))
+    writer.writerow(("date", "origin", "destination", "airline", "aircraft", "comment"))
     writer.writerows(flights)

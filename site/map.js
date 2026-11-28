@@ -6,10 +6,13 @@ addProtocol("pmtiles", tiles.tile);
 
 const byId = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat("en");
+const dateLabel = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
 const degrees = Math.PI / 180;
 const search = byId("search");
 const year = byId("year");
 const routeList = byId("route-list");
+const flightList = byId("flight-list");
+const viewTabs = [byId("map-tab"), byId("flights-tab")];
 const rows = new Map();
 let airports;
 let flights;
@@ -111,14 +114,18 @@ function updateBasemap() {
 }
 
 function fitMap() {
-  if (!map) return;
-  const points = [...visibleAirports].map((code) => airports[code]);
+  const points = [...visibleAirports].map((code) => [airports[code].lon, airports[code].lat]);
+  fitCoordinates(points);
+}
+
+function fitCoordinates(points) {
+  if (!map || byId("map-panel").hidden) return;
   if (!points.length) {
     map.jumpTo({center: [-40, 15], zoom: 2});
     return;
   }
-  const lons = points.map(({lon}) => lon).sort((a, b) => a - b);
-  const lats = points.map(({lat}) => lat);
+  const lons = points.map(([lon]) => ((lon + 180) % 360 + 360) % 360 - 180).sort((a, b) => a - b);
+  const lats = points.map(([, lat]) => lat);
   const gaps = lons.map((value, i) => (lons[i + 1] ?? lons[0] + 360) - value);
   const gap = gaps.indexOf(Math.max(...gaps));
   const west = lons[(gap + 1) % lons.length];
@@ -142,18 +149,66 @@ function inspectAirport(code) {
   map?.flyTo({center: [lon, lat], zoom: 14, speed: 1.7});
 }
 
-function selectRoute(key, scroll = false) {
-  selected = selected === key ? null : key;
+function selectRoute(key) {
+  setRouteSelection(selected === key ? null : key);
+}
+
+function setRouteSelection(key, heading = "Route map") {
+  selected = key;
+  byId("map-heading").textContent = heading;
   for (const [routeKey, { button, details }] of rows) {
     const active = routeKey === selected;
     button.setAttribute("aria-expanded", String(active));
     details.hidden = !active;
-    if (active && scroll) {
+    if (active) {
       routeList.scrollTop += button.getBoundingClientRect().top - routeList.getBoundingClientRect().top;
-      if (window.matchMedia("(max-width: 790px)").matches) button.scrollIntoView({block: "nearest"});
     }
   }
   updateFlightLayers();
+}
+
+function flightDate(date) {
+  return dateLabel.format(new Date(date));
+}
+
+function openFlight(flight, key) {
+  showView("map");
+  setRouteSelection(key, `${flight.origin} → ${flight.destination} · ${flightDate(flight.date)}`);
+  const route = routeFeatures.features.find(({properties}) => properties.key === key);
+  fitCoordinates(route.geometry.coordinates);
+  const heading = byId("map-heading");
+  heading.focus({preventScroll: true});
+  byId("explorer-toolbar").scrollIntoView({block: "start"});
+}
+
+function renderFlights(routes) {
+  const entries = [...routes].flatMap(([key, {entries, distance}]) =>
+    entries.map((flight) => ({key, flight, distance}))
+  ).sort((a, b) => b.flight.date.localeCompare(a.flight.date));
+  flightList.replaceChildren();
+  for (const {key, flight, distance} of entries) {
+    const {origin, destination, date, airline, aircraft, comment} = flight;
+    const item = element("li");
+    const button = element("button", undefined, "flight-button");
+    button.type = "button";
+    const topline = element("span", undefined, "flight-topline");
+    const time = element("time", flightDate(date), "flight-date");
+    time.dateTime = date;
+    topline.append(element("span", origin + " → " + destination, "flight-route"), time);
+    const meta = [airline, aircraft || "Aircraft unrecorded", number.format(Math.round(distance)) + " km est."];
+    button.append(
+      topline,
+      element("span", airports[origin].city + " → " + airports[destination].city, "flight-cities"),
+      element("span", meta.filter(Boolean).join(" · "), "flight-meta"),
+    );
+    if (comment) button.append(element("span", comment, "flight-comment"));
+    button.append(element("span", "Show on map →", "flight-map-label"));
+    button.addEventListener("click", () => openFlight(flight, key));
+    item.append(button);
+    flightList.append(item);
+  }
+  byId("flight-results").textContent = entries.length + (entries.length === 1 ? " flight" : " flights");
+  byId("empty-flights").hidden = entries.length > 0;
 }
 
 function renderRoute(key, route, index) {
@@ -176,8 +231,8 @@ function renderRoute(key, route, index) {
   button.setAttribute("aria-controls", details.id);
   details.append(element("p", number.format(Math.round(distance)) + " km per leg"));
   const list = element("ul");
-  for (const entry of entries.toSorted((left, right) => right.year - left.year)) {
-    const info = [entry.year, entry.origin + " → " + entry.destination, entry.airline, entry.aircraft].filter(Boolean);
+  for (const entry of entries.toSorted((left, right) => right.date.localeCompare(left.date))) {
+    const info = [flightDate(entry.date), entry.origin + " → " + entry.destination, entry.airline, entry.aircraft].filter(Boolean);
     list.append(element("li", info.join(" · ")));
   }
   const airportViews = element("div", undefined, "airport-views");
@@ -215,10 +270,12 @@ function filterFlights() {
 
   visibleAirports = new Set(counts.keys());
   selected = null;
+  byId("map-heading").textContent = "Route map";
   rows.clear();
   routeList.replaceChildren();
   const sorted = [...routes].sort(([ka, a], [kb, b]) => b.entries.length - a.entries.length || ka.localeCompare(kb));
   sorted.forEach(([key, route], index) => renderRoute(key, route, index));
+  renderFlights(routes);
   routeFeatures = collection(sorted.map(([key, {points}]) => feature("LineString", points, {key})));
   airportFeatures = collection([...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a)).map((code) => {
     const {lat, lon} = airports[code];
@@ -238,7 +295,33 @@ function filterFlights() {
   if (!data.length) routeList.append(element("p", "Try a different airport, airline, or year.", "empty"));
 }
 
+function showView(name) {
+  for (const tab of viewTabs) {
+    const active = tab.id === name + "-tab";
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    byId(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (name === "map") map?.resize();
+}
+
 function wireControls() {
+  for (const tab of viewTabs) {
+    tab.addEventListener("click", () => {
+      const returningToMap = tab.id === "map-tab" && byId("map-panel").hidden;
+      showView(tab.id === "map-tab" ? "map" : "flights");
+      if (returningToMap) fitMap();
+    });
+    tab.addEventListener("keydown", (event) => {
+      const keys = ["Home", "End", "ArrowLeft", "ArrowRight"];
+      const index = keys.indexOf(event.key);
+      if (index === -1) return;
+      const next = index < 2 ? viewTabs[index] : viewTabs.find((item) => item !== tab);
+      event.preventDefault();
+      next.focus();
+      next.click();
+    });
+  }
   search.addEventListener("input", filterFlights);
   year.addEventListener("change", filterFlights);
   byId("clear").addEventListener("click", () => {
@@ -278,7 +361,7 @@ function startMap() {
       search.value = airport.properties.code;
       filterFlights();
     } else if (hits.length) {
-      selectRoute(hits[0].properties.key, true);
+      selectRoute(hits[0].properties.key);
     }
   });
   map.on("error", ({error}) => {
@@ -304,6 +387,7 @@ async function start() {
   flights = data.flights;
   const countryNames = new Intl.DisplayNames("en", {type: "region"});
   for (const flight of flights) {
+    flight.year = Number(flight.date.slice(0, 4));
     const fields = [flight.origin, flight.destination, flight.airline, flight.aircraft];
     for (const code of [flight.origin, flight.destination]) {
       const airport = airports[code];

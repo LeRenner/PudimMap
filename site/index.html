@@ -30,10 +30,21 @@
       <div><dt>Routes</dt><dd id="route-count">—</dd></div>
       <div><dt>Est. distance</dt><dd><span id="distance">—</span> <small>km</small></dd></div>
     </dl>
-    <section class="explorer" aria-label="Flight explorer">
+    <div class="explorer-toolbar" id="explorer-toolbar">
+      <div class="view-tabs" role="tablist" aria-label="Flight explorer">
+        <button id="map-tab" type="button" role="tab" aria-controls="map-panel" aria-selected="true">Map</button>
+        <button id="flights-tab" type="button" role="tab" aria-controls="flights-panel" aria-selected="false" tabindex="-1">Flights</button>
+      </div>
+      <div class="filters">
+        <label for="search">Search <input id="search" type="search" placeholder="Airport, airline, or aircraft" autocomplete="off"></label>
+        <label for="year">Year <select id="year"><option value="">All years</option></select></label>
+        <button type="button" id="clear" hidden>Clear filters</button>
+      </div>
+    </div>
+    <section class="explorer" id="map-panel" role="tabpanel" aria-labelledby="map-tab">
       <div class="map-card">
         <div class="map-header">
-          <h2>Route map</h2>
+          <h2 id="map-heading" tabindex="-1">Route map</h2>
           <div class="legend" aria-hidden="true"><span class="line-swatch"></span> Route <span class="dot-swatch"></span> Airport</div>
         </div>
         <div class="map-shell">
@@ -50,14 +61,18 @@
       <aside class="route-card">
         <div class="route-header">
           <h2>Explore routes</h2>
-          <div class="filters">
-            <label for="search">Search <input id="search" type="search" placeholder="Airport or airline" autocomplete="off"></label>
-            <label for="year">Year <select id="year"><option value="">All years</option></select></label>
-          </div>
-          <div class="results"><p id="result-count" aria-live="polite"></p><button type="button" id="clear" hidden>Clear filters</button></div>
+          <p class="results" id="result-count" aria-live="polite"></p>
         </div>
         <div id="route-list" class="route-list"></div>
       </aside>
+    </section>
+    <section class="flights-panel" id="flights-panel" role="tabpanel" aria-labelledby="flights-tab" hidden>
+      <div class="flight-list-header">
+        <h2>Flight log</h2>
+        <p class="results" id="flight-results" aria-live="polite"></p>
+      </div>
+      <ul class="flight-list" id="flight-list"></ul>
+      <p class="empty" id="empty-flights" hidden>Try a different airport, airline, or year.</p>
     </section>
     <footer>Distances are great-circle estimates. Airports in the log include connections.</footer>
   </main>

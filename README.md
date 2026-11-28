@@ -1,6 +1,6 @@
 # Pudim Map
 
-A public flight log at [map.pudim.xyz](https://map.pudim.xyz/). Explore recorded routes, airports, and estimated great-circle distances. Filter by year or search for an airport, airline, or aircraft.
+A public flight log at [map.pudim.xyz](https://map.pudim.xyz/). Explore recorded routes and airports on the map, or open the Flights tab for dates, aircraft, comments, and estimated great-circle distances. Select a flight to view its route on the map. Filter either view by year or search for an airport, airline, or aircraft.
 
 ## Update the flight log
 
@@ -13,7 +13,7 @@ python3 scripts/import-flights.py backend/flights.csv data/flights.csv
 make data
 ```
 
-The import keeps the year, route, airline, and aircraft model. The original spreadsheet, boarding passes, and prototype directories are local inputs excluded from Git and the image. Each CSV row represents a flight leg. Repeated routes count toward the total distance.
+The import publishes trip dates, routes, airlines, aircraft models, and flight comments. Review these fields before publishing new flights. The original spreadsheet, boarding passes, and prototype directories are local inputs excluded from Git and the image. Each CSV row represents a flight leg. Repeated routes count toward the total distance.
 
 ## Preview and release
 

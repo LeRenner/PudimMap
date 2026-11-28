@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate browser data from the checked-in public flight and airport tables."""
 import csv
+from datetime import date
 import json
 from pathlib import Path
 
@@ -32,11 +33,12 @@ for row in read_table("flights.csv"):
         if code not in airports:
             raise SystemExit(f"Add airport {code} to data/airports.csv before exporting")
     flights.append({
-        "year": int(row["year"]),
+        "date": date.fromisoformat(row["date"]).isoformat(),
         "origin": origin,
         "destination": destination,
         "airline": row["airline"],
         "aircraft": row["aircraft"],
+        "comment": row["comment"],
     })
 
 payload = {"airports": airports, "flights": flights}

@@ -34,11 +34,17 @@ h1 span { color: #b6652f; }
 .stats dt { color: var(--muted); font-size: .81rem; font-weight: 620; }
 .stats dd { margin: 0; font: 500 clamp(1.55rem, 3.2vw, 2.65rem)/1.12 Georgia, serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stats small { font: 650 .78rem/1.3 system-ui, sans-serif; color: var(--muted); letter-spacing: normal; }
-.explorer { --map-height: clamp(390px, 52vh, 600px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(295px, 350px); align-items: stretch; gap: 16px; }
+.explorer-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 14px; scroll-margin-top: .75rem; }
+.view-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #eeede5; }
+.view-tabs button { min-width: 76px; padding: 6px 14px; color: var(--muted); background: transparent; border: 0; border-radius: 6px; font-size: .87rem; font-weight: 700; }
+.view-tabs button:hover { color: var(--ink); }
+.view-tabs button[aria-selected="true"] { color: #fff5df; background: #18363d; }
+.explorer { --map-height: clamp(490px, 68svh, 840px); display: grid; gap: 16px; }
 .map-card, .route-card { border-radius: 16px; min-width: 0; overflow: hidden; }
 .map-card { background: #133039; color: #f3f6ed; display: flex; flex-direction: column; }
 .map-header, .route-header { padding: 15px 17px; }
 .map-header { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #315057; }
+.map-header h2:focus-visible { outline-color: var(--gold); }
 h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
 .legend { display: flex; align-items: center; gap: .5rem; font-size: .73rem; color: #ccdbd8; }
 .line-swatch { width: 17px; background: #e2a55e; height: 2px; }
@@ -52,15 +58,14 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
 .map-actions button:hover, .map-actions button:focus-visible { background: #315a5e; outline-color: var(--gold); }
 .map-actions .fit { font-size: .79rem; }
 .map-status { position: absolute; inset: auto 56px 26px; text-align: center; margin: 0; pointer-events: none; color: #fff4dd; font-size: .87rem; }
-.route-card { height: calc(var(--map-height) + 54px); display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--paper); min-height: 0; }
-.route-header { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-.filters { display: grid; grid-template-columns: minmax(0, 1fr) 6.2rem; gap: 9px; margin: 10px 0 7px; }
+.route-card { border: 1px solid var(--line); background: var(--paper); }
+.route-header, .flight-list-header { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; border-bottom: 1px solid var(--line); }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) 6.4rem auto; align-items: end; gap: 9px; }
 .filters label { display: grid; gap: 3px; color: var(--muted); font-size: .72rem; font-weight: 650; }
 .filters input, .filters select { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid #bcbeb3; border-radius: 7px; background: #fffefa; color: var(--ink); font-size: .83rem; }
-.results { display: flex; justify-content: space-between; align-items: center; gap: .4rem; min-height: 26px; }
-.results p, .results button { margin: 0; color: var(--muted); font-size: .73rem; }
-.results button { background: transparent; border: 0; padding: 3px; text-decoration: underline; }
-.route-list { min-height: 0; flex: 1 1 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-color: #a9b5a8 transparent; }
+.results, .filters button { margin: 0; color: var(--muted); font-size: .78rem; }
+.filters button { background: transparent; border: 0; padding: 7px 0; text-decoration: underline; }
+.route-list { max-height: 380px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-color: #a9b5a8 transparent; }
 .route-item { border-bottom: 1px solid var(--line); }
 .route-button { width: 100%; text-align: left; border: 0; background: transparent; padding: 12px 17px; display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--ink); }
 .route-button:hover, .route-button[aria-expanded="true"] { background: #efece0; }
@@ -76,13 +81,26 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.015em; }
 .airport-views button:hover { background: #e9eee6; }
 .route-detail li + li { margin-top: .25rem; }
 .empty { padding: 0 17px; color: var(--muted); font-size: .85rem; }
+.flights-panel { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); overflow: hidden; }
+.flight-list-header { padding: 15px 17px; }
+.flight-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 0; margin: 0; list-style: none; background: var(--line); }
+.flight-list li { min-width: 0; background: var(--paper); }
+.flight-button { display: grid; align-content: start; gap: .55rem; width: 100%; height: 100%; padding: 16px 17px; color: var(--ink); border: 0; background: transparent; text-align: left; }
+.flight-button:hover { background: #efece0; }
+.flight-button:focus-visible { outline-offset: -3px; }
+.flight-topline { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.flight-route { font: 750 1.04rem/1.25 ui-monospace, monospace; }
+.flight-date, .flight-cities, .flight-meta { color: var(--muted); font-size: .8rem; }
+.flight-comment { padding-left: .6rem; border-left: 2px solid #b6652f; white-space: pre-line; overflow-wrap: anywhere; font-size: .86rem; }
+.flight-map-label { color: #304b4a; font-size: .76rem; font-weight: 700; }
 footer { padding: 13px 0 24px; color: var(--muted); font-size: .76rem; }
 @media (max-width: 790px) {
   .wrap { width: min(100% - 32px, 650px); }
   .intro { margin: 22px 0 18px; }
-  .explorer { --map-height: clamp(300px, 42vh, 410px); grid-template-columns: minmax(0, 1fr); }
-  .route-card { height: auto; }
-  .route-list { flex: none; max-height: 430px; }
+  .explorer { --map-height: clamp(390px, 57svh, 580px); }
+  .explorer-toolbar { align-items: start; }
+  .filters { flex: 1 1 260px; }
+  .flight-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 430px) {
   .intro { flex-direction: column; align-items: start; gap: .5rem; }
