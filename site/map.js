@@ -12,7 +12,7 @@ const search = byId("search");
 const year = byId("year");
 const routeList = byId("route-list");
 const flightList = byId("flight-list");
-const viewTabs = [...document.querySelectorAll('[role="tab"]')];
+const viewTabs = [byId("map-tab"), byId("flights-tab")];
 const rows = new Map();
 let airports;
 let flights;
@@ -24,7 +24,6 @@ let detailBounds;
 let archive = "world";
 let routeFeatures = collection([]);
 let airportFeatures = collection([]);
-let pinFeatures = collection([]);
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -80,8 +79,6 @@ const overlayLayers = [
     layout: {"text-field": ["get", "code"], "text-font": ["Noto Sans Medium"], "text-size": 11,
       "text-anchor": "left", "text-offset": [.6, 0]},
     paint: {"text-color": "#fff5d7", "text-halo-color": "#17363d", "text-halo-width": 1.5}},
-  {id: "place-pin", type: "circle", source: "pins",
-    paint: {"circle-radius": 8, "circle-color": "#ed8863", "circle-stroke-color": "#fff5df", "circle-stroke-width": 2}},
 ];
 
 function mapStyle() {
@@ -97,7 +94,6 @@ function mapStyle() {
       },
       routes: {type: "geojson", data: routeFeatures},
       airports: {type: "geojson", data: airportFeatures},
-      pins: {type: "geojson", data: pinFeatures},
     },
     layers: [...baseStyle.layers, ...overlayLayers],
   };
@@ -146,79 +142,6 @@ function updateFlightLayers() {
   }
   map?.getSource("routes")?.setData(routeFeatures);
   map?.getSource("airports")?.setData(airportFeatures);
-  map?.getSource("pins")?.setData(pinFeatures);
-}
-
-function showPin(pin) {
-  showView("map");
-  setRouteSelection(null, pin.name);
-  pinFeatures = collection([feature("Point", pin.coordinates, {})]);
-  map?.getSource("pins")?.setData(pinFeatures);
-  map?.jumpTo({center: pin.coordinates, zoom: 14});
-  byId("map-heading").focus({preventScroll: true});
-  byId("explorer-toolbar").scrollIntoView({block: "start"});
-}
-
-function clearPin() {
-  pinFeatures = collection([]);
-  map?.getSource("pins")?.setData(pinFeatures);
-  byId("map-heading").textContent = "Route map";
-}
-
-function renderPins(places) {
-  const list = byId("pin-list");
-  const search = byId("pin-search");
-  const filter = byId("pin-list-filter");
-  const more = byId("more-pins");
-  const pageSize = 48;
-  let matches = [];
-
-  const lists = new Set(places.flatMap(({lists}) => lists));
-  for (const name of [...lists].sort((a, b) => a.localeCompare(b))) {
-    filter.add(new Option(name, name));
-  }
-
-  function appendPage() {
-    for (const pin of matches.slice(list.childElementCount, list.childElementCount + pageSize)) {
-      const item = element("li");
-      const action = element(pin.coordinates ? "button" : "a", undefined, "flight-button");
-      if (pin.coordinates) {
-        action.type = "button";
-        action.addEventListener("click", () => showPin(pin));
-      } else {
-        action.href = pin.url;
-        action.target = "_blank";
-        action.rel = "noopener noreferrer";
-      }
-      action.append(
-        element("strong", pin.name),
-        element("span", pin.lists.join(" · "), "flight-meta"),
-        element("span", pin.coordinates ? "Show on map →" : "Open in Google Maps ↗", "flight-map-label"),
-      );
-      item.append(action);
-      list.append(item);
-    }
-    more.hidden = list.childElementCount >= matches.length;
-  }
-
-  function filterPins() {
-    const query = search.value.trim().toLocaleLowerCase();
-    matches = places.filter((pin) =>
-      (!filter.value || pin.lists.includes(filter.value)) &&
-      [pin.name, ...pin.lists].some((label) => label.toLocaleLowerCase().includes(query))
-    );
-    list.replaceChildren();
-    byId("pin-results").textContent = matches.length + (matches.length === 1 ? " place" : " places");
-    const empty = byId("empty-pins");
-    empty.hidden = matches.length > 0;
-    empty.textContent = places.length ? "No places match your search." : "No pins have been published yet.";
-    appendPage();
-  }
-
-  search.addEventListener("input", filterPins);
-  filter.addEventListener("change", filterPins);
-  more.addEventListener("click", appendPage);
-  filterPins();
 }
 
 function inspectAirport(code) {
@@ -227,7 +150,6 @@ function inspectAirport(code) {
 }
 
 function selectRoute(key) {
-  clearPin();
   setRouteSelection(selected === key ? null : key);
 }
 
@@ -255,7 +177,6 @@ function flightMetadata({airline, aircraft, callsign}) {
 
 function openFlight(flight, key) {
   showView("map");
-  clearPin();
   setRouteSelection(key, `${flight.origin} → ${flight.destination} · ${flightDate(flight.date)}`);
   const route = routeFeatures.features.find(({properties}) => properties.key === key);
   fitCoordinates(route.geometry.coordinates);
@@ -357,7 +278,7 @@ function filterFlights() {
 
   visibleAirports = new Set(counts.keys());
   selected = null;
-  clearPin();
+  byId("map-heading").textContent = "Route map";
   rows.clear();
   routeList.replaceChildren();
   const sorted = [...routes].sort(([ka, a], [kb, b]) => b.entries.length - a.entries.length || ka.localeCompare(kb));
@@ -389,7 +310,6 @@ function showView(name) {
     tab.tabIndex = active ? 0 : -1;
     byId(tab.getAttribute("aria-controls")).hidden = !active;
   }
-  byId("flight-filters").hidden = name === "pins";
   if (name === "map") map?.resize();
 }
 
@@ -397,20 +317,14 @@ function wireControls() {
   for (const tab of viewTabs) {
     tab.addEventListener("click", () => {
       const returningToMap = tab.id === "map-tab" && byId("map-panel").hidden;
-      showView(tab.id.slice(0, -4));
-      if (returningToMap) {
-        clearPin();
-        fitMap();
-      }
+      showView(tab.id === "map-tab" ? "map" : "flights");
+      if (returningToMap) fitMap();
     });
     tab.addEventListener("keydown", (event) => {
       const keys = ["Home", "End", "ArrowLeft", "ArrowRight"];
       const index = keys.indexOf(event.key);
       if (index === -1) return;
-      const current = viewTabs.indexOf(tab);
-      const offset = event.key === "ArrowLeft" ? -1 : 1;
-      const next = viewTabs[index < 2 ? index * (viewTabs.length - 1) :
-        (current + offset + viewTabs.length) % viewTabs.length];
+      const next = index < 2 ? viewTabs[index] : viewTabs.find((item) => item !== tab);
       event.preventDefault();
       next.focus();
       next.click();
@@ -426,10 +340,7 @@ function wireControls() {
   });
   byId("zoom-in").addEventListener("click", () => map?.zoomIn());
   byId("zoom-out").addEventListener("click", () => map?.zoomOut());
-  byId("fit").addEventListener("click", () => {
-    clearPin();
-    fitMap();
-  });
+  byId("fit").addEventListener("click", fitMap);
 }
 
 function startMap() {
@@ -475,9 +386,8 @@ async function loadJSON(url) {
 }
 
 async function start() {
-  const [data, style, regions, pins] = await Promise.all([
+  const [data, style, regions] = await Promise.all([
     loadJSON("/flights.json"), loadJSON("/map-style.json"), loadJSON("/map-coverage.json"),
-    loadJSON("/pins.json"),
   ]);
   baseStyle = style;
   detailBounds = regions.coordinates.map(([ring]) => [...ring[0], ...ring[2]]);
@@ -500,7 +410,6 @@ async function start() {
     byId("date-range").hidden = false;
   }
   wireControls();
-  renderPins(pins);
   filterFlights();
   try {
     startMap();
