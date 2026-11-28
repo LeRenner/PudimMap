@@ -2,6 +2,7 @@ REGISTRY ?= registry.internal.pudim.xyz
 IMAGE ?= $(REGISTRY)/lerenner/pudim-map
 TAG ?= $$(git rev-parse --short HEAD)
 PLATFORM ?= linux/amd64
+FLIGHT_SOURCE ?= backend/flights.csv
 GITOPS ?= ../NeuPudimnetes
 KUBECTL ?= kubectl
 KUBE_CONTEXT ?= default
@@ -11,11 +12,21 @@ MANIFEST := apps/pudim-map/manifests/pudim-map.deployment.yml
 
 export COMMIT_MESSAGE := $(value MESSAGE)
 
-.PHONY: data build push check-send send
+.PHONY: data import-flights build push check-send send
 
 data:
 	python3 scripts/export-site-data.py
 	python3 scripts/map-coverage.py > site/map-coverage.json
+
+import-flights:
+	@if [ -f "$(FLIGHT_SOURCE)" ]; then \
+		printf 'Importing %s into data/flights.csv\n' "$(FLIGHT_SOURCE)"; \
+		python3 scripts/import-flights.py "$(FLIGHT_SOURCE)" data/flights.csv; \
+	elif [ "$(FLIGHT_SOURCE)" = backend/flights.csv ]; then \
+		echo 'No local flight export found. Using data/flights.csv.'; \
+	else \
+		printf 'Flight source not found: %s\n' "$(FLIGHT_SOURCE)" >&2; exit 1; \
+	fi
 
 build: data
 	docker build --platform "$(PLATFORM)" --tag "$(IMAGE):$(TAG)" .
@@ -32,7 +43,8 @@ check-send:
 		*) printf 'Unexpected PudimMap deployment configuration: %s\n' "$$live" >&2; exit 1 ;; \
 	esac
 
-send: check-send data
+send: check-send import-flights
+	$(MAKE) data
 	@set -eu; \
 	test "$$(git branch --show-current)" = main || { echo 'Run make send from the PudimMap main branch.' >&2; exit 1; }; \
 	test "$$(git -C "$(GITOPS)" branch --show-current)" = main && \

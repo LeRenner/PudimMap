@@ -4,12 +4,13 @@ A public flight log at [map.pudim.xyz](https://map.pudim.xyz/). Explore recorded
 
 ## Update the flight log
 
-The public CSVs live in `data/`. Add new airports to `data/airports.csv` before referencing them in `data/flights.csv`. Run `make data` and commit the generated site data alongside the CSV changes. Refresh the basemap extracts when adding airport coverage.
+The public CSVs live in `data/`. Add new airports to `data/airports.csv` before referencing them in a flight. Refresh the basemap extracts when adding airport coverage.
 
-To import the original semicolon-delimited spreadsheet export:
+On a machine with the original semicolon-delimited export at `backend/flights.csv`, edit that file. `make send` imports it automatically. To preview the public changes locally:
 
 ```sh
-python3 scripts/import-flights.py backend/flights.csv data/flights.csv
+make import-flights
+git diff -- data/flights.csv
 make data
 ```
 
@@ -31,9 +32,9 @@ make push
 make send MESSAGE="Update the flight log"
 ```
 
-`make send` generates the public data, stages tracked changes and commits them along with any files you already staged, and pushes the source. Then it uploads the image to Zot, updates the digest in NeuPudimnetes, and waits for the Argo CD rollout. Use `make check-send` to check the live deployment before a release. Set `GITOPS` or `KUBECTL` if your checkout or executable is at a different path.
+`make send` imports `backend/flights.csv` if it exists and otherwise uses the checked-in `data/flights.csv`. It generates the public data, commits and pushes the changes, then uploads the image to Zot, updates the digest in NeuPudimnetes, and waits for the Argo CD rollout. Use `FLIGHT_SOURCE` to specify a different local export, and `make check-send` to check the live deployment before a release. Set `GITOPS` or `KUBECTL` if your checkout or executable is at a different path.
 
-If you edited `backend/flights.csv`, import and review it before sending. That file is a local input and the release uses the public data in `data/flights.csv`. The Go runtime serves embedded site assets and byte ranges from two read-only PMTiles archives.
+The Go runtime serves embedded site assets and byte ranges from two read-only PMTiles archives.
 
 ## Refresh map tiles
 
