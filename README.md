@@ -25,7 +25,15 @@ docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
 make push
 ```
 
-After committing the release, run `make push` and update the image digest in `NeuPudimnetes/apps/pudim-map/manifests/pudim-map.deployment.yml`. Argo CD rolls out the digest when the GitOps change is pushed. The Go runtime serves embedded site assets and byte ranges from two read-only PMTiles archives.
+`make build` builds locally. `make push` uploads the image to Zot. To publish and deploy in one step, run from the `main` branch with a clean sibling `NeuPudimnetes` checkout:
+
+```sh
+make send MESSAGE="Update the flight log"
+```
+
+`make send` generates the public data, stages tracked changes and commits them along with any files you already staged, and pushes the source. Then it uploads the image to Zot, updates the digest in NeuPudimnetes, and waits for the Argo CD rollout. Use `make check-send` to check the live deployment before a release. Set `GITOPS` or `KUBECTL` if your checkout or executable is at a different path.
+
+If you edited `backend/flights.csv`, import and review it before sending. That file is a local input and the release uses the public data in `data/flights.csv`. The Go runtime serves embedded site assets and byte ranges from two read-only PMTiles archives.
 
 ## Refresh map tiles
 
