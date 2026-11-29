@@ -47,4 +47,4 @@ date,origin,destination,airline,aircraft,callsign,comment
 2026-08-07,GRU,NAT,Latam Airlines,A320-200,PR-MYI,
 2026-08-16,NAT,GRU,Latam Airlines,A320-200,PR-TQB,
 2026-11-10,GRU,OPS,Latam Airlines,A319-112,PT-TPA,"Tivemos problemas para iniciar um dos motores, consegui ouvir o alerta de autopiloto desconectado na descida."
-2026-11-10,GRU,OPS,Latam Airlines,A319-112,PT-TPA,"Tivemos problemas para iniciar um dos motores, consegui ouvir o alerta de autopiloto desconectado na descida."
+2026-11-29,OPS,GRU,GOL,B737 MAX 8,PR-XMG,
