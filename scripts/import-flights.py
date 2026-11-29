@@ -12,8 +12,17 @@ parser.add_argument("output", type=Path)
 args = parser.parse_args()
 
 with args.input.open(encoding="utf-8-sig", newline="") as source:
+    reader = csv.DictReader(source, delimiter=";")
+    required_fields = ("Date", "From", "To", "Airline", "Aircraft Model")
+    missing_headers = [field for field in required_fields if field not in (reader.fieldnames or ())]
+    if missing_headers:
+        parser.exit(1, f"{args.input}: expected a semicolon-delimited export with columns: {', '.join(missing_headers)}\n")
+
     flights = []
-    for line, row in enumerate(csv.DictReader(source, delimiter=";"), 2):
+    for row in reader:
+        line = reader.line_num
+        if None in row or any(row[field] is None for field in required_fields):
+            parser.exit(1, f"{args.input}:{line}: row does not match the semicolon-delimited header\n")
         origin = row["From"].strip().upper()
         destination = row["To"].strip().upper()
         if any(not re.fullmatch("[A-Z]{3}", code) for code in (origin, destination)):
