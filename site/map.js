@@ -396,7 +396,7 @@ async function start() {
   const countryNames = new Intl.DisplayNames("en", {type: "region"});
   for (const flight of flights) {
     flight.year = Number(flight.date.slice(0, 4));
-    const fields = [flight.origin, flight.destination, flight.airline, flight.aircraft];
+    const fields = [flight.origin, flight.destination, flight.airline, flight.aircraft, flight.callsign];
     for (const code of [flight.origin, flight.destination]) {
       const airport = airports[code];
       fields.push(airport.city, airport.name, countryNames.of(airport.country));

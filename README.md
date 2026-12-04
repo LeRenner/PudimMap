@@ -1,6 +1,6 @@
 # Pudim Map
 
-A public flight log at [map.pudim.xyz](https://map.pudim.xyz/). Explore recorded routes and airports on the map, or open the Flights tab for dates, aircraft, comments, and estimated great-circle distances. Select a flight to view its route on the map. Filter either view by year or search for an airport, airline, or aircraft.
+A public flight log at [map.pudim.xyz](https://map.pudim.xyz/). Explore recorded routes and airports on the map, or open the Flights tab for dates, aircraft, comments, and estimated great-circle distances. Select a flight to view its route on the map. Filter either view by year or search for an airport, airline, aircraft, or callsign.
 
 ## Update the flight log
 
